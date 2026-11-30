@@ -100,6 +100,9 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 .ex{display:flex;flex-direction:column;gap:6px;font-size:clamp(34px,6.5vh,52px);line-height:1}
 .ex span{animation:popin .4s backwards}
 .ex span:nth-child(2){animation-delay:.25s}.ex span:nth-child(3){animation-delay:.5s}
+.vsel{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:700;flex-wrap:wrap}
+.vsel select{font:inherit;font-size:15px;padding:6px 8px;border-radius:12px;border:2px solid #cfd8e3;background:#fff;max-width:100%;flex:1}
+.vhint{display:block;font-size:13px;color:#5a6b80;margin-top:4px}
 .dots{display:flex;gap:6px;justify-content:center}
 .dots i{width:10px;height:10px;border-radius:50%;background:#dfe6ee}
 .dots i.on{background:var(--c,#20314a);transform:scale(1.3)}
@@ -242,9 +245,15 @@ const pick=a=>a[Math.random()*a.length|0];
 const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
 /* voice */
 let VOICE=null;
-function getVoice(){const v=speechSynthesis.getVoices();VOICE=v.find(x=>/en-GB/i.test(x.lang)&&/female|Samantha|Serena|Kate|Google UK English Female/i.test(x.name))||v.find(x=>/en-GB/i.test(x.lang))||v.find(x=>/en-US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}
+let VLIST=[];
+function vrank(x){const l=x.lang.replace("_","-");return /en-BD/i.test(l)?0:/en-IN/i.test(l)?1:/bn/i.test(l)?9:/en-GB/i.test(l)?2:/en-US/i.test(l)?3:4}
+function getVoice(){const all=speechSynthesis.getVoices();VLIST=all.filter(x=>/^en/i.test(x.lang)).sort((a,b)=>vrank(a)-vrank(b));let saved="";try{saved=localStorage.getItem("mahib-voice")||""}catch(e){}VOICE=VLIST.find(x=>x.name===saved)||VLIST.find(x=>vrank(x)<=1&&/female|Veena|Lekha|Heera|Neerja|Google/i.test(x.name))||VLIST[0]||null;fillVoices()}
+function vlabel(x){const l=x.lang.replace("_","-");return (/en-BD/i.test(l)?"🇧🇩 Bangladesh":/en-IN/i.test(l)?"🇮🇳 South Asian":/en-GB/i.test(l)?"🇬🇧 British":/en-US/i.test(l)?"🇺🇸 American":l)+" · "+x.name}
+function fillVoices(){const sel=document.getElementById("vs");if(!sel)return;sel.innerHTML=VLIST.length?VLIST.map((x,i)=>`<option value="${i}"${x===VOICE?" selected":""}>${vlabel(x).replace(/[<>&"]/g,"")}</option>`).join(""):"<option>Default voice</option>"}
+const PRON=[[/Muhtasham/g,"Mootasham"],[/Maowa/g,"Mao-a"],[/Parvej/g,"Parvez"],[/Mainuddin/g,"Moinuddin"]];
+const pron=t=>PRON.reduce((a,[r,b])=>a.replace(r,b),t);
 try{getVoice();speechSynthesis.onvoiceschanged=getVoice}catch(e){}
-function speak(t,o={}){return new Promise(res=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(VOICE)u.voice=VOICE;u.lang=VOICE?.lang||"en-GB";u.rate=o.rate||.82;u.pitch=o.pitch||1.15;const g=$(".guide");u.onstart=()=>g&&g.classList.add("talk");u.onend=u.onerror=()=>{g&&g.classList.remove("talk");res()};speechSynthesis.speak(u);setTimeout(res,9000)}catch(e){res()}})}
+function speak(t,o={}){return new Promise(res=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(pron(t));if(VOICE)u.voice=VOICE;u.lang=VOICE?.lang||"en-GB";u.rate=o.rate||.82;u.pitch=o.pitch||1.15;const g=$(".guide");u.onstart=()=>g&&g.classList.add("talk");u.onend=u.onerror=()=>{g&&g.classList.remove("talk");res()};speechSynthesis.speak(u);setTimeout(res,9000)}catch(e){res()}})}
 /* sounds */
 let AC=null;
 function tone(fs,d=.12,type="sine"){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;fs.forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.8})}catch(e){}}
@@ -265,13 +274,14 @@ function art(w,it,small){
  return `<div class="emo">${it.e}</div>`}
 let cur=null,idx=0;
 const pp=it=>it.e?`<div class="photo emoph">${it.e}</div>`:`<div class="photo" style="background-image:url(${PH[it.p]})"></div>`;
-function top(title,back){RID++;$("#top").innerHTML=`${back?`<button class="round" id="back" aria-label="Back">🏠</button>`:`<div class="guide" style="background-image:url(${PH[2]})"></div>`}<h1>${title}</h1>${back?`<div class="guide" style="background-image:url(${PH[0]})"></div>`:""}<div class="stars" id="st">⭐ <b>${S.stars}</b></div>`;if(back)$("#back").onclick=()=>{sfx.tap();home()}}
+function top(title,back){RID++;$("#top").innerHTML=`${back?`<button class="round" id="back" aria-label="Back">🏠</button>`:`<button class="guide" id="gset" aria-label="Settings" style="background-image:url(${PH[2]})"></button>`}<h1>${title}</h1>${back?`<div class="guide" style="background-image:url(${PH[0]})"></div>`:""}<div class="stars" id="st">⭐ <b>${S.stars}</b></div>`;const gs=$("#gset");if(gs)gs.onclick=()=>{sfx.tap();start()};if(back)$("#back").onclick=()=>{sfx.tap();home()}}
 function addStar(n=1){S.stars+=n;save();const st=$("#st");if(st){st.querySelector("b").textContent=S.stars;st.classList.remove("pop");void st.offsetWidth;st.classList.add("pop")}if(S.stars%10===0)setTimeout(party,1400)}
 function party(){const ov=$("#ov");ov.hidden=false;ov.innerHTML=`<div class="party"><div class="face" style="background-image:url(${pick(PH)})"></div><h2>Super Star Maheeb!</h2><p>⭐ ${S.stars} stars! সাবাস মাহীব!</p><button class="big" id="ok">Yay! 🎉</button></div>`;confetti(220);sfx.yay();speak("Super star Maheeb! You have "+S.stars+" stars! Hooray!");$("#ok").onclick=()=>{ov.hidden=true;sfx.tap()}}
 function start(){
  top("Maheeb's English",false);
  $("#main").innerHTML=`<div class="hero"><div class="face" style="background-image:url(${PH[1]})"></div><h2>Hi Maheeb!</h2><p>Let's play and learn English!</p></div><button class="big" id="play">▶ Play</button>
- <div class="note">👨‍👧 <b>আব্বু-আম্মুর জন্য:</b> মাহীবের বয়স এখন ${A.y} বছর ${A.m} মাস। প্রতিদিন ১০–১৫ মিনিট পাশে বসে খেলুন। <b>🎤 Say it</b> চাপলে মাহীব শব্দটা বলবে, বললে <b>⭐</b> চাপুন। শব্দ শুনতে ফোনের সাউন্ড চালু রাখুন।</div>`;
+ <div class="note">👨‍👧 <b>আব্বু-আম্মুর জন্য:</b> মাহীবের বয়স এখন ${A.y} বছর ${A.m} মাস। প্রতিদিন ১০–১৫ মিনিট পাশে বসে খেলুন। <b>🎤 Say it</b> চাপলে মাহীব শব্দটা বলবে, বললে <b>⭐</b> চাপুন। শব্দ শুনতে ফোনের সাউন্ড চালু রাখুন।<label class="vsel">🗣️ কণ্ঠ (Voice): <select id="vs"></select></label><span class="vhint">🇮🇳/🇧🇩 লেখা কণ্ঠগুলো দেশি উচ্চারণে বলে। না থাকলে ফোনের Settings থেকে "English (India)" ভয়েস ডাউনলোড করুন।</span></div>`;
+ fillVoices();$("#vs").onchange=e=>{VOICE=VLIST[+e.target.value]||VOICE;try{localStorage.setItem("mahib-voice",VOICE.name)}catch(x){}speak("Hello, Muhtasham Maheeb!")};
  $("#play").onclick=()=>{sfx.yay();speak("Hello, Muhtasham Maheeb! Let's play and learn English!");home()}}
 function home(){
  try{speechSynthesis.cancel()}catch(e){}top("Let's play, Maheeb!",false);
