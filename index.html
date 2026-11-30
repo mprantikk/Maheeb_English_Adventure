@@ -246,11 +246,11 @@ const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
 /* voice */
 let VOICE=null;
 let VLIST=[];
-function vrank(x){const l=x.lang.replace("_","-");return /en-BD/i.test(l)?0:/en-IN/i.test(l)?1:/bn/i.test(l)?9:/en-GB/i.test(l)?2:/en-US/i.test(l)?3:4}
-function getVoice(){const all=speechSynthesis.getVoices();VLIST=all.filter(x=>/^en/i.test(x.lang)).sort((a,b)=>vrank(a)-vrank(b));let saved="";try{saved=localStorage.getItem("mahib-voice")||""}catch(e){}VOICE=VLIST.find(x=>x.name===saved)||VLIST.find(x=>vrank(x)<=1&&/female|Veena|Lekha|Heera|Neerja|Google/i.test(x.name))||VLIST[0]||null;fillVoices()}
+function vrank(x){const l=x.lang.replace("_","-");return /en-US/i.test(l)?0:/en-GB/i.test(l)?1:/en-IN|en-BD/i.test(l)?2:3}
+function getVoice(){const all=speechSynthesis.getVoices();VLIST=all.filter(x=>/^en/i.test(x.lang)).sort((a,b)=>vrank(a)-vrank(b));let saved="";try{saved=localStorage.getItem("mahib-voice")||""}catch(e){}VOICE=VLIST.find(x=>x.name===saved)||VLIST.find(x=>vrank(x)===0&&/female|Samantha|Ava|Allison|Susan|Zira|Aria|Jenny|Michelle|Emma|Nicky|Joelle|Google US English/i.test(x.name))||VLIST.find(x=>/female|Samantha|Karen|Moira|Tessa|Serena|Kate|Zira|Aria|Jenny/i.test(x.name))||VLIST[0]||null;fillVoices()}
 function vlabel(x){const l=x.lang.replace("_","-");return (/en-BD/i.test(l)?"🇧🇩 Bangladesh":/en-IN/i.test(l)?"🇮🇳 South Asian":/en-GB/i.test(l)?"🇬🇧 British":/en-US/i.test(l)?"🇺🇸 American":l)+" · "+x.name}
 function fillVoices(){const sel=document.getElementById("vs");if(!sel)return;sel.innerHTML=VLIST.length?VLIST.map((x,i)=>`<option value="${i}"${x===VOICE?" selected":""}>${vlabel(x).replace(/[<>&"]/g,"")}</option>`).join(""):"<option>Default voice</option>"}
-const PRON=[[/Muhtasham/g,"Mootasham"],[/Maowa/g,"Mao-a"],[/Parvej/g,"Parvez"],[/Mainuddin/g,"Mine-uddin"],[/Sheikh/g,"Shekh"]];
+const PRON=[[/Muhtasham/g,"Moo-hah-tah-shahm"],[/Maheeb/g,"Mah-heeb"],[/Mainuddin/g,"Mine-ooddin"],[/Sheikh/g,"Shekh"],[/Parvej/g,"Parvez"],[/Maowa/g,"Mao-wah"],[/Jannatul/g,"Jaan-nah-tool"],[/Parul/g,"Paa-rool"],[/Masud/g,"Mah-sood"],[/Manha/g,"Maan-hah"]];
 const pron=t=>PRON.reduce((a,[r,b])=>a.replace(r,b),t);
 try{getVoice();speechSynthesis.onvoiceschanged=getVoice}catch(e){}
 function speak(t,o={}){return new Promise(res=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(pron(t));if(VOICE)u.voice=VOICE;u.lang=VOICE?.lang||"en-GB";u.rate=o.rate||.82;u.pitch=o.pitch||1.15;const g=$(".guide");u.onstart=()=>g&&g.classList.add("talk");u.onend=u.onerror=()=>{g&&g.classList.remove("talk");res()};speechSynthesis.speak(u);setTimeout(res,9000)}catch(e){res()}})}
@@ -280,7 +280,7 @@ function party(){const ov=$("#ov");ov.hidden=false;ov.innerHTML=`<div class="par
 function start(){
  top("Maheeb's English",false);
  $("#main").innerHTML=`<div class="hero"><div class="face" style="background-image:url(${PH[1]})"></div><h2>Hi Maheeb!</h2><p>Let's play and learn English!</p></div><button class="big" id="play">▶ Play</button>
- <div class="note">👨‍👧 <b>আব্বু-আম্মুর জন্য:</b> মাহীবের বয়স এখন ${A.y} বছর ${A.m} মাস। প্রতিদিন ১০–১৫ মিনিট পাশে বসে খেলুন। <b>🎤 Say it</b> চাপলে মাহীব শব্দটা বলবে, বললে <b>⭐</b> চাপুন। শব্দ শুনতে ফোনের সাউন্ড চালু রাখুন।<label class="vsel">🗣️ কণ্ঠ (Voice): <select id="vs"></select></label><span class="vhint">🇮🇳/🇧🇩 লেখা কণ্ঠগুলো দেশি উচ্চারণে বলে। না থাকলে ফোনের Settings থেকে "English (India)" ভয়েস ডাউনলোড করুন।</span></div>`;
+ <div class="note">👨‍👧 <b>আব্বু-আম্মুর জন্য:</b> মাহীবের বয়স এখন ${A.y} বছর ${A.m} মাস। প্রতিদিন ১০–১৫ মিনিট পাশে বসে খেলুন। <b>🎤 Say it</b> চাপলে মাহীব শব্দটা বলবে, বললে <b>⭐</b> চাপুন। শব্দ শুনতে ফোনের সাউন্ড চালু রাখুন।<label class="vsel">🗣️ কণ্ঠ (Voice): <select id="vs"></select></label><span class="vhint">ডিফল্ট: 🇺🇸 আমেরিকান মেয়ে কণ্ঠ। পছন্দ না হলে এখান থেকে বদলান।</span></div>`;
  fillVoices();$("#vs").onchange=e=>{VOICE=VLIST[+e.target.value]||VOICE;try{localStorage.setItem("mahib-voice",VOICE.name)}catch(x){}speak("Hello, Muhtasham Maheeb!")};
  $("#play").onclick=()=>{sfx.yay();speak("Hello, Muhtasham Maheeb! Let's play and learn English!");home()}}
 function home(){
