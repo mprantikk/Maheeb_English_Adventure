@@ -250,7 +250,7 @@ function vrank(x){const l=x.lang.replace("_","-");return /en-BD/i.test(l)?0:/en-
 function getVoice(){const all=speechSynthesis.getVoices();VLIST=all.filter(x=>/^en/i.test(x.lang)).sort((a,b)=>vrank(a)-vrank(b));let saved="";try{saved=localStorage.getItem("mahib-voice")||""}catch(e){}VOICE=VLIST.find(x=>x.name===saved)||VLIST.find(x=>vrank(x)<=1&&/female|Veena|Lekha|Heera|Neerja|Google/i.test(x.name))||VLIST[0]||null;fillVoices()}
 function vlabel(x){const l=x.lang.replace("_","-");return (/en-BD/i.test(l)?"🇧🇩 Bangladesh":/en-IN/i.test(l)?"🇮🇳 South Asian":/en-GB/i.test(l)?"🇬🇧 British":/en-US/i.test(l)?"🇺🇸 American":l)+" · "+x.name}
 function fillVoices(){const sel=document.getElementById("vs");if(!sel)return;sel.innerHTML=VLIST.length?VLIST.map((x,i)=>`<option value="${i}"${x===VOICE?" selected":""}>${vlabel(x).replace(/[<>&"]/g,"")}</option>`).join(""):"<option>Default voice</option>"}
-const PRON=[[/Muhtasham/g,"Mootasham"],[/Maowa/g,"Mao-a"],[/Parvej/g,"Parvez"],[/Mainuddin/g,"Moinuddin"]];
+const PRON=[[/Muhtasham/g,"Mootasham"],[/Maowa/g,"Mao-a"],[/Parvej/g,"Parvez"],[/Mainuddin/g,"Mine-uddin"],[/Sheikh/g,"Shekh"]];
 const pron=t=>PRON.reduce((a,[r,b])=>a.replace(r,b),t);
 try{getVoice();speechSynthesis.onvoiceschanged=getVoice}catch(e){}
 function speak(t,o={}){return new Promise(res=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(pron(t));if(VOICE)u.voice=VOICE;u.lang=VOICE?.lang||"en-GB";u.rate=o.rate||.82;u.pitch=o.pitch||1.15;const g=$(".guide");u.onstart=()=>g&&g.classList.add("talk");u.onend=u.onerror=()=>{g&&g.classList.remove("talk");res()};speechSynthesis.speak(u);setTimeout(res,9000)}catch(e){res()}})}
