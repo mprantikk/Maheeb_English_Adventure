@@ -1,3 +1,5 @@
+<p align="right"><a href="https://mprantikk.github.io/"><img src=".github/mp-mark.svg" alt="MP logo, Masud Parvej" height="36"></a></p>
+
 # Maheeb's English Adventure 🎈
 
 A talking, animated English-learning game made for Maheeb (2.5 years old) to get ready for English-medium school admission.
